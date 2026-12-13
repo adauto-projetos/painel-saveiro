@@ -12,6 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+:root[data-skin=neon]{--bg:#030914;--p1:#07142bdd;--p2:#0c2045;--line:#1a3c70;--ink:#eaf4ff;--mut:#8eb0d8;--cool:#3ccaff}
+:root[data-skin=neon] body{background:radial-gradient(ellipse at 50% 35%,#0c2c60 0%,#051024 55%,#02060e 100%) fixed}
+:root[data-skin=purple]{--bg:#0b0414;--p1:#1a0a2edd;--p2:#2a1146;--line:#4b2070;--ink:#f8ecff;--mut:#c6a6da;--cool:#ff4fd8}
+:root[data-skin=purple] body{background:radial-gradient(ellipse at 50% 35%,#4a1460 0%,#1a0629 55%,#07020d 100%) fixed}
+:root[data-skin=red]{--bg:#120405;--p1:#22090bdd;--p2:#34100f;--line:#5e1a1a;--ink:#fff0ee;--mut:#d9a8a3;--cool:#ff4a3d;--acc:#ffb020}
+:root[data-skin=red] body{background:radial-gradient(ellipse at 50% 35%,#5a1010 0%,#220607 55%,#0a0202 100%) fixed}
+:root:not([data-skin=graphite]) .tile,:root:not([data-skin=graphite]) .mid,:root:not([data-skin=graphite]) .stat,:root:not([data-skin=graphite]) .card,:root:not([data-skin=graphite]) .app,:root:not([data-skin=graphite]) .mg{box-shadow:inset 0 0 0 1px #1f4c8f55,0 0 22px #1f7bff1f}
+:root:not([data-skin=graphite]) .rail,:root:not([data-skin=graphite]) .top{background:#030a18cc;backdrop-filter:blur(6px)}
+:root:not([data-skin=graphite]) .val{filter:drop-shadow(0 0 5px var(--cool))}
 /* VOICE: calm, precise instrument cluster for night driving
    IDEA: the car's own instrument cluster
    PICTURE: two large dials (rpm, speed) with live consumption between them
@@ -67,7 +76,7 @@ h3{font:600 17px/1.2 Barlow,sans-serif;margin:18px 0 8px;color:var(--mut)}
 </nav>
 <main>
 <header class="top">
-  <div class="brand">Painel Saveiro <span style="font:500 14px Barlow,sans-serif;color:var(--mut)">v14</span> <small class="pill" id="pill" data-s="off"><span class="dot"></span><span id="stxt">Desconectado</span></small></div>
+  <div class="brand">Painel Saveiro <span style="font:500 14px Barlow,sans-serif;color:var(--mut)">v16</span> <small class="pill" id="pill" data-s="off"><span class="dot"></span><span id="stxt">Desconectado</span></small></div>
   <button class="btn sm" id="b-demo">Demonstração</button>
   <button class="btn sm" id="b-hud">HUD</button>
   <button class="btn sm" id="b-fs" aria-label="Tela cheia">⛶</button>
@@ -121,6 +130,27 @@ select.in{width:100%;max-width:240px}
 .empty{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);margin-top:10px}
 @media (max-width:700px){.cluster{grid-template-columns:repeat(2,minmax(0,1fr))}.mid{grid-column:1/-1;order:3}}
 </style>
+<style>
+#t-painel.homeon{display:flex;flex-direction:column}#t-painel.homeon .dock{order:9;justify-content:center;margin:10px 0 0}#t-painel.homeon .dtabs{order:-1}
+.home{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,1fr) minmax(140px,210px);gap:14px;align-items:center;min-height:calc(100vh - 230px)}
+.hcol{display:flex;flex-direction:column;gap:10px}
+.mg{position:relative;background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:8px 8px 10px;text-align:center}
+.mg svg{width:100%;max-width:118px;height:auto;display:block;margin:auto}
+.mgt{fill:none;stroke:var(--p2);stroke-width:8;stroke-linecap:round}.mgv{fill:none;stroke:var(--cool);stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--cool));transition:stroke-dashoffset .3s}
+.mg.w .mgv{stroke:var(--bad);filter:drop-shadow(0 0 4px var(--bad))}
+.mgx{position:absolute;left:0;right:0;top:28%;text-align:center}.mgx b{font:700 25px/1 'Barlow Condensed',sans-serif}.mgx small{display:block;color:var(--mut);font-size:11.5px}
+.mgl{font-size:13px;color:var(--mut);margin-top:-8px}
+.hmid{display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px}
+.hclock{text-align:center}.hclock b{font:600 clamp(36px,5vw,58px)/1 'Barlow Condensed',sans-serif;text-shadow:0 0 18px #3ccaff55}.hclock span{display:block;color:var(--mut);font-size:15px}
+.hcar{width:100%;max-width:660px;aspect-ratio:600/220}.hcar svg,.hcar img{width:100%;height:100%;object-fit:contain;display:block}
+.hcar img{-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#000 60%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 55%,#000 60%,transparent 78%)}
+.hspd{display:flex;align-items:baseline;gap:8px}.hspd b{font:700 clamp(50px,7vw,86px)/1 'Barlow Condensed',sans-serif;text-shadow:0 0 22px #3ccaff66}.hspd span{color:var(--mut)}
+.hbar{width:min(520px,92%);height:10px;border-radius:6px;background:var(--p2);overflow:hidden}.hbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cool),#ffffffcc);box-shadow:0 0 12px var(--cool);transition:width .15s linear}.hbar.hot i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.hrpm{font-size:14px;color:var(--mut)}
+.hmedia{display:flex;gap:8px;margin-top:6px}.hmedia button{width:52px;height:48px;border-radius:14px;background:var(--p1);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.hmedia button.big{width:64px;background:var(--cool);color:#03101f;border-color:var(--cool);box-shadow:0 0 16px var(--cool)}.hmedia svg{width:24px;height:24px;fill:currentColor}
+@media(max-width:800px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hmid{grid-column:1/-1;order:-1}}
+</style>
 <section class="tab on" id="t-painel">
   <div class="dock" id="dock" hidden></div>
   <div class="dtabs" id="dtabs"></div>
@@ -139,10 +169,29 @@ select.in{width:100%;max-width:240px}
     <div class="gauge" id="g-r"></div>
   </div>
   <div class="tiles" id="tiles"></div>
+  <div class="home" id="home" hidden>
+    <div class="hcol" id="h-left"></div>
+    <div class="hmid">
+      <div class="hclock"><b id="h-time" class="num">--:--</b><span id="h-date"></span></div>
+      <div class="hcar" id="h-car"></div>
+      <div class="hspd"><b id="h-spd" class="num">--</b><span>km/h</span></div>
+      <div class="hbar"><i id="h-rpm"></i></div>
+      <div class="hrpm"><span id="h-rpmv">--</span> rpm · <span id="h-cons"></span></div>
+      <div class="hmedia" id="h-media" hidden>
+        <button data-m="down" aria-label="Diminuir volume"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 11h5v2h-5z"/></svg></button>
+        <button data-m="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button data-m="play" class="big" aria-label="Tocar ou pausar"><svg viewBox="0 0 24 24"><path d="M5 4l9 8-9 8zM15 5h2v14h-2zM19 5h2v14h-2z"/></svg></button>
+        <button data-m="next" aria-label="Próxima música"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <button data-m="up" aria-label="Aumentar volume"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 11h2V9h2v2h2v2h-2v2h-2v-2h-2z"/></svg></button>
+      </div>
+    </div>
+    <div class="hcol" id="h-right"></div>
+  </div>
   <div class="card ed" id="ed" hidden>
     <div class="row"><b style="margin-right:auto;font-size:18px">Editar painel</b><button class="btn pri" id="ed-done">Pronto</button></div>
     <div class="set" style="margin-top:10px">
       <label><span>Nome do painel</span><input class="in" id="ed-name" style="width:160px" maxlength="20"></label>
+      <label><span>Estilo<small id="ed-hn">No estilo Início, os 6 primeiros blocos viram os mostradores dos lados do carro.</small></span><select class="in" id="ed-s"><option value="home">Início com o carro</option><option value="gauges">Mostradores grandes</option></select></label>
       <label><span>Mostrador da esquerda</span><select class="in" id="ed-l"></select></label>
       <label><span>Número do meio</span><select class="in" id="ed-c"></select></label>
       <label><span>Mostrador da direita</span><select class="in" id="ed-r"></select></label>
@@ -265,6 +314,14 @@ td{padding:8px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;wh
     <div class="row"><b style="margin-right:auto">Atualização do app · <span id="up-ver"></span></b><button class="btn" id="up-chk">Procurar atualização</button><button class="btn pri" id="up-go" hidden>Baixar e instalar</button></div>
     <p class="note" id="up-st" style="margin:6px 0 0"></p>
   </div>
+  <h2>Visual</h2>
+  <div class="card" style="margin:0 0 18px">
+    <div class="row"><span style="min-width:110px">Tema</span><div class="fuel" id="vs-skin" style="margin:0"></div></div>
+    <div class="row" style="margin-top:10px"><span style="min-width:110px">Carro na tela</span><div class="fuel" id="vs-car" style="margin:0"></div></div>
+    <div class="row" id="vs-color-row" style="margin-top:10px"><span style="min-width:110px">Cor</span><div class="fuel" id="vs-color" style="margin:0"></div></div>
+    <div class="row" id="vs-photo-row" style="margin-top:10px"><span style="min-width:110px">Sua foto</span><button class="btn" id="vs-pick">Escolher foto do carro</button><span class="note" style="margin:0">De lado ou de frente, com o carro inteiro aparecendo.</span></div>
+    <input type="file" id="vs-file" accept="image/*" hidden>
+  </div>
   <h2>Celular + multimídia</h2>
   <div class="card" style="margin:0 0 18px">
     <p class="note" style="margin:0 0 10px">Para quando a multimídia não acha o OBD: o celular conecta no OBD e manda os dados pela internet, e a multimídia só mostra o painel. Os dois aparelhos precisam de internet (a multimídia pode usar o roteador do celular). No celular, o app precisa ficar aberto na tela.</p>
@@ -341,7 +398,7 @@ const dur=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- settings ---------- */
-const DEF={relay:'off',code:'',fuel:'gas',eth:50,price:6.29,tank:50,disp:1.6,ve:85,calib:1,spdCorr:0,shift:6000,rpmMax:8000,spdMax:220,maxTemp:105,minVolt:12,sound:true,autoTrip:true,wake:true,mirror:false,autoCon:true};
+const DEF={skin:'neon',car:'pickup',carColor:'branco',relay:'off',code:'',fuel:'gas',eth:50,price:6.29,tank:50,disp:1.6,ve:85,calib:1,spdCorr:0,shift:6000,rpmMax:8000,spdMax:220,maxTemp:105,minVolt:12,sound:true,autoTrip:true,wake:true,mirror:false,autoCon:true};
 const S=Object.assign({},DEF,store.get('cfg',{}));
 const saveCfg=()=>store.set('cfg',S);
 const FUELS=[['gas','Gasolina comum'],['eta','Etanol'],['flex','Flex (mistura)'],['diesel','Diesel']];
@@ -492,14 +549,17 @@ const L={},LT={},MM={};
 const fresh=(k,ms=5000)=>LT[k]&&now()-LT[k]<ms;
 
 /* ---------- dashboards ---------- */
+const DEF_HOME={n:'Início',s:'home',l:'rpm',c:'kmpl',r:'speed',t:['coolant','volt','fuelLvl','fuelLph','iat','boost']};
 const DEF_DASH=[
+ DEF_HOME,
  {n:'Principal',l:'rpm',c:'kmpl',r:'speed',t:['coolant','oilTemp','volt','boost','load','throttle','fuelLph','fuelLvl','iat','timing']},
  {n:'Motor',l:'rpm',c:'coolant',r:'load',t:['oilTemp','iat','map','maf','timing','stft','ltft','o2s1','o2s2','lambdaW','catTemp','runTime']},
  {n:'Esportivo',l:'rpm',c:'power',r:'speed',t:['torqueNm','boost','pedalD','throttle','accelG','iat','coolant','timing']}
 ];
 const clone=o=>JSON.parse(JSON.stringify(o));
-function cleanDash(d){return{n:String(d.n||'Painel').slice(0,20),l:IT[d.l]?d.l:'rpm',c:IT[d.c]?d.c:'kmpl',r:IT[d.r]?d.r:'speed',t:(Array.isArray(d.t)?d.t:[]).filter(k=>IT[k])}}
+function cleanDash(d){return{s:d.s==='home'?'home':'gauges',n:String(d.n||'Painel').slice(0,20),l:IT[d.l]?d.l:'rpm',c:IT[d.c]?d.c:'kmpl',r:IT[d.r]?d.r:'speed',t:(Array.isArray(d.t)?d.t:[]).filter(k=>IT[k])}}
 let dashes=(store.get('dashes',null)||clone(DEF_DASH)).map(cleanDash);if(!dashes.length)dashes=clone(DEF_DASH);
+if(!store.get('homeAdded',false)){if(!dashes.some(d=>d.s==='home')){dashes.unshift(clone(DEF_HOME));store.set('dashI',0)}store.set('homeAdded',true);store.set('dashes',dashes)}
 let di=Math.min(Math.max(0,store.get('dashI',0)|0),dashes.length-1);
 let editing=false;
 const D=()=>dashes[di];
@@ -975,7 +1035,11 @@ function renderTiles(){
 function renderDashTabs(){
   $('#dtabs').innerHTML=dashes.map((d,i)=>`<button class="chip${i===di?' on':''}" data-d="${i}">${esc(d.n)}</button>`).join('')+`<button class="chip" id="b-edit">${editing?'Fechar edição':'✎ Editar painel'}</button>`;
 }
-function applyDash(){buildGauges();renderTiles();renderDashTabs();updateNeed();if(editing)renderEditor()}
+function applyDash(){
+  const home=D().s==='home';
+  $('#t-painel').classList.toggle('homeon',home);$('#home').hidden=!home;$('.cluster').hidden=home;$('#tiles').hidden=home;
+  buildGauges();renderTiles();if(home)buildHome();renderDashTabs();updateNeed();if(editing)renderEditor();
+}
 
 /* ---------- UI refresh ---------- */
 let curTab=store.get('tab','painel');
@@ -1001,6 +1065,7 @@ function ui(){
     x.e.classList.toggle('w',has&&!!(x.t.w&&x.t.w(v)));
     const m=MM[x.t.k];x.m.textContent=on&&m&&!x.t.f?'mín '+fmt(m.mn,x.t.d)+' · máx '+fmt(m.mx,x.t.d):'';
   }
+  if(D().s==='home'&&curTab==='painel')uiHome(on);
   if(curTab==='viagem')renderTrip();
   if(curTab==='desempenho'||P.state==='run')renderPerfLive();
   if($('#hud').classList.contains('on')){
@@ -1034,7 +1099,7 @@ function opts(sel){return GROUPS.map(g=>`<optgroup label="${esc(g)}">${ITEMS.fil
 function liveTxt(k){const it=IT[k];if(notAvail(k))return '<span class="na">não disponível no seu carro</span>';if(!live())return '';const v=L[k];return v!=null&&isFinite(v)?esc(show(it,v)+(it.u&&!it.f?' '+it.u:'')):'aguardando…'}
 function renderEditor(){
   const d=D();
-  $('#ed-name').value=d.n;$('#ed-l').innerHTML=opts(d.l);$('#ed-c').innerHTML=opts(d.c);$('#ed-r').innerHTML=opts(d.r);
+  $('#ed-name').value=d.n;$('#ed-s').value=d.s;$('#ed-hn').hidden=d.s!=='home';$('#ed-l').innerHTML=opts(d.l);$('#ed-c').innerHTML=opts(d.c);$('#ed-r').innerHTML=opts(d.r);
   $('#ed-on').innerHTML=d.t.length?d.t.map((k,i)=>`<div class="er"><span class="el">${esc(IT[k].l)}</span><span class="ev" data-v="${k}">${liveTxt(k)}</span><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Descer">▼</button><button data-rm="${i}" aria-label="Tirar do painel">✕</button></div>`).join(''):'<div class="empty">Nenhum bloco. Adicione abaixo.</div>';
   $('#ed-av').innerHTML=GROUPS.map(g=>{const its=ITEMS.filter(i=>i.g===g&&!d.t.includes(i.k));return its.length?`<div class="grp">${esc(g)}</div>`+its.map(i=>`<div class="er"><span class="el">${esc(i.l)}</span><span class="ev" data-v="${i.k}">${liveTxt(i.k)}</span><button data-add="${i.k}" aria-label="Adicionar">＋</button></div>`).join(''):''}).join('');
   $('#ed-del').disabled=dashes.length<2;
@@ -1047,6 +1112,7 @@ $('#dtabs').addEventListener('click',e=>{
   di=+b.dataset.d;saveDash();applyDash();
 });
 $('#ed-done').addEventListener('click',()=>setEditing(false));
+$('#ed-s').addEventListener('change',e=>{D().s=e.target.value==='home'?'home':'gauges';saveDash();applyDash()});
 $('#ed-name').addEventListener('input',()=>{D().n=$('#ed-name').value.trim()||'Painel';saveDash();renderDashTabs()});
 for(const[id,key]of[['#ed-l','l'],['#ed-c','c'],['#ed-r','r']])$(id).addEventListener('change',e=>{D()[key]=e.target.value;saveDash();buildGauges();updateNeed()});
 $('#ed').addEventListener('click',async e=>{
@@ -1061,6 +1127,91 @@ $('#ed').addEventListener('click',async e=>{
   else return;
   saveDash();applyDash();
 });
+
+/* ---------- "Início" dashboard: car in the middle, clock, small round gauges ---------- */
+const CARS=[['pickup','Picape'],['hatch','Hatch'],['sedan','Sedã'],['suv','SUV'],['photo','Minha foto']];
+const COLORS={branco:'#e8edf2',prata:'#aab4c0',cinza:'#69727d',preto:'#262b32',vermelho:'#c3262e',azul:'#2458bd',verde:'#2f7d4f',amarelo:'#e0b429'};
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function carSVG(type,colorName){
+  const c=COLORS[colorName]||COLORS.branco,hi=shade(c,.45),lo=shade(c,-.45);
+  const G={hatch:{wf:[150,118],rf:[232,62],rr:[438,62],wr:[522,116]},sedan:{wf:[160,118],rf:[246,64],rr:[392,64],wr:[458,112]},suv:{wf:[150,110],rf:[212,46],rr:[502,44],wr:[542,102]},pickup:{wf:[150,116],rf:[226,58],rr:[332,58],wr:[340,116]}}[type]||{};
+  const tail={hatch:'L548 122 C558 130 560 145 560 165',sedan:'L548 106 C556 110 560 120 560 165',suv:'L556 108 C562 118 563 140 562 165',pickup:'L560 110 L562 165'}[type];
+  const g=G,body=`M46 168 C40 160 38 146 44 138 C56 126 84 122 ${g.wf[0]-20} ${g.wf[1]+2} L${g.wf[0]} ${g.wf[1]} L${g.rf[0]} ${g.rf[1]} L${g.rr[0]} ${g.rr[1]} L${g.wr[0]} ${g.wr[1]} ${tail} L507 168 A44 44 0 0 0 419 168 L185 168 A44 44 0 0 0 97 168 Z`;
+  const win=`M${g.wf[0]+20} ${g.wf[1]-4} L${g.rf[0]+8} ${g.rf[1]+9} L${g.rr[0]-(type==='pickup'?4:10)} ${g.rr[1]+9} L${g.wr[0]-(type==='pickup'?6:16)} ${g.wr[1]-4} Z`;
+  const bx=Math.round((g.rf[0]+g.rr[0])/2+(type==='pickup'?18:0));
+  const wheel=x=>`<g><circle cx="${x}" cy="165" r="36" fill="#0b0d10"/><circle cx="${x}" cy="165" r="25" fill="url(#rim)"/>${[0,72,144,216,288].map(a=>`<line x1="${x}" y1="165" x2="${(x+22*Math.cos(a*Math.PI/180)).toFixed(1)}" y2="${(165+22*Math.sin(a*Math.PI/180)).toFixed(1)}" stroke="#2a3038" stroke-width="5"/>`).join('')}<circle cx="${x}" cy="165" r="6" fill="#8a96a3"/></g>`;
+  return `<svg viewBox="0 0 600 220" role="img" aria-label="Carro"><defs><linearGradient id="bodyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fb7ff" stop-opacity=".55"/><stop offset="1" stop-color="#0a1830" stop-opacity=".95"/></linearGradient><radialGradient id="rim"><stop offset="0" stop-color="#dfe6ee"/><stop offset="1" stop-color="#6b7684"/></radialGradient><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="300" cy="200" rx="285" ry="16" fill="url(#shadow)"/><ellipse cx="300" cy="203" rx="250" ry="6" fill="var(--cool)" opacity=".35"/>
+  <path d="${body}" fill="url(#bodyg)" stroke="${lo}" stroke-width="1.5"/>
+  <path d="${win}" fill="url(#glass)"/><line x1="${bx}" y1="${g.rf[1]+8}" x2="${bx}" y2="${g.wf[1]-2}" stroke="${lo}" stroke-width="7"/>
+  ${type==='pickup'?`<path d="M346 116 L556 113" stroke="${lo}" stroke-width="3"/><path d="M352 120 L552 118" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`:''}
+  <path d="M70 136 C180 128 420 126 552 130" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+  <ellipse cx="52" cy="140" rx="9" ry="6" fill="#e9fbff"/><ellipse cx="52" cy="140" rx="22" ry="10" fill="var(--cool)" opacity=".25"/>
+  <rect x="${type==='suv'?553:552}" y="${type==='sedan'?112:120}" width="8" height="14" rx="3" fill="#ff3b3b"/>
+  ${wheel(141)}${wheel(463)}</svg>`;
+}
+function renderCar(){
+  const el=$('#h-car');if(!el)return;
+  if(S.car==='photo'){const ph=store.get('carPhoto','');if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph)){el.innerHTML=`<img src="${ph}" alt="Foto do carro">`;return}}
+  el.innerHTML=carSVG(S.car==='photo'?'pickup':S.car,S.carColor);
+}
+function miniArc(a1,a2){const p=a=>[50+40*Math.cos(a*Math.PI/180),50+40*Math.sin(a*Math.PI/180)],[x1,y1]=p(a1),[x2,y2]=p(a2);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A40 40 0 1 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`}
+let homeEls=[];
+function buildHome(){
+  const t=D().t,mk=k=>{const it=IT[k];return `<div class="mg" data-k="${k}"><svg viewBox="0 0 100 100"><path class="mgt" d="${miniArc(135,405)}"/><path class="mgv" d="${miniArc(135,405)}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="mgx"><b class="num">--</b><small>${esc(it.u)}</small></div><div class="mgl">${esc(it.l)}</div></div>`};
+  $('#h-left').innerHTML=t.slice(0,3).map(mk).join('');$('#h-right').innerHTML=t.slice(3,6).map(mk).join('');
+  homeEls=$$('#home .mg').map(e=>({it:IT[e.dataset.k],e,v:e.querySelector('.mgv'),b:e.querySelector('b')}));
+  renderCar();lastClock='';
+}
+let lastClock='';
+function uiHome(on){
+  const d=new Date(),hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(hm!==lastClock){lastClock=hm;$('#h-time').textContent=hm;const ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#h-date').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
+  for(const x of homeEls){
+    const v=on?L[x.it.k]:null,has=v!=null&&isFinite(v),[mn,mx]=rng(x.it);
+    x.b.textContent=has?show(x.it,v):'--';
+    x.v.setAttribute('stroke-dashoffset',has?(100-Math.max(0,Math.min(1,(v-mn)/(mx-mn)))*100).toFixed(1):'100');
+    x.e.classList.toggle('w',has&&!!(x.it.w&&x.it.w(v)));
+  }
+  $('#h-spd').textContent=on&&L.speed!=null?fmt(L.speed):'--';
+  $('#h-rpmv').textContent=on&&L.rpm!=null?fmt(L.rpm):'--';
+  $('#h-rpm').style.width=(on&&L.rpm?Math.min(100,L.rpm/S.rpmMax*100):0)+'%';
+  $('.hbar').classList.toggle('hot',on&&L.rpm>=S.shift);
+  $('#h-cons').textContent=on&&L.kmpl!=null?fmt(L.kmpl,1)+' km/L':on&&L.fuelLph!=null?fmt(L.fuelLph,1)+' L/h':'';
+}
+/* visual settings */
+const SKINS=[['neon','Neon azul'],['purple','Roxo'],['red','Vermelho'],['graphite','Grafite']];
+function applySkin(){document.documentElement.dataset.skin=SKINS.some(k=>k[0]===S.skin)?S.skin:'neon'}
+function renderVisual(){
+  $('#vs-skin').innerHTML=SKINS.map(o=>`<button class="chip${S.skin===o[0]?' on':''}" data-skin="${o[0]}">${o[1]}</button>`).join('');
+  $('#vs-car').innerHTML=CARS.map(o=>`<button class="chip${S.car===o[0]?' on':''}" data-car="${o[0]}">${o[1]}</button>`).join('');
+  $('#vs-color').innerHTML=Object.keys(COLORS).map(k=>`<button class="chip${S.carColor===k?' on':''}" data-color="${k}"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${COLORS[k]};border:1px solid #fff5;margin-right:6px;vertical-align:-2px"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+  $('#vs-photo-row').hidden=S.car!=='photo';$('#vs-color-row').hidden=S.car==='photo';
+}
+$('#t-ajustes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-skin],[data-car],[data-color]');if(!b)return;
+  if(b.dataset.skin){S.skin=b.dataset.skin;applySkin()}
+  if(b.dataset.car){S.car=b.dataset.car;if(S.car==='photo'&&!store.get('carPhoto',''))$('#vs-file').click()}
+  if(b.dataset.color)S.carColor=b.dataset.color;
+  saveCfg();renderVisual();renderCar();
+});
+$('#vs-pick').addEventListener('click',()=>$('#vs-file').click());
+$('#vs-file').addEventListener('change',()=>{
+  const f=$('#vs-file').files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const sc=Math.min(1,1200/img.width),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+    const data=cv.toDataURL('image/jpeg',.82);try{localStorage.setItem('obd.carPhoto',JSON.stringify(data));S.car='photo';saveCfg();toast('Foto do carro salva.')}catch(e){toast('A foto é grande demais para guardar. Tente outra.')}renderVisual();renderCar()};
+  img.onerror=()=>toast('Não consegui abrir essa imagem.');img.src=url;$('#vs-file').value='';
+});
+applySkin();renderVisual();
+/* music and volume buttons (Android app only) */
+if(NATIVE&&window.NativeObd&&window.NativeObd.Apps&&window.NativeObd.Apps.media){
+  $('#h-media').hidden=false;
+  $('#h-media').addEventListener('click',e=>{
+    const b=e.target.closest('[data-m]');if(!b)return;const A=window.NativeObd.Apps,m=b.dataset.m;
+    (m==='up'||m==='down'?A.volume({dir:m==='up'?1:-1}):A.media({action:m})).catch(()=>toast('Esse comando não funcionou nesta multimídia.'));
+  });
+}
 
 /* ---------- trip tab ---------- */
 function renderTrip(){

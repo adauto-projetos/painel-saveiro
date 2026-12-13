@@ -1,6 +1,9 @@
 package br.com.painelsaveiro;
 
+import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
+import android.view.KeyEvent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -69,6 +72,26 @@ public class AppsPlugin extends Plugin {
         }
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(i);
+        call.resolve();
+    }
+
+    /** Play/pause, next and previous for whatever app is playing music (same as steering-wheel buttons). */
+    @PluginMethod
+    public void media(PluginCall call) {
+        String a = call.getString("action", "play");
+        int code = "next".equals(a) ? KeyEvent.KEYCODE_MEDIA_NEXT : "prev".equals(a) ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+        call.resolve();
+    }
+
+    /** Music volume up or down, showing the system volume bar. */
+    @PluginMethod
+    public void volume(PluginCall call) {
+        int d = call.getInt("dir", 1);
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, d > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
         call.resolve();
     }
 }
