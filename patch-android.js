@@ -33,4 +33,20 @@ const jdir = 'android/app/src/main/java/br/com/painelsaveiro';
 fs.mkdirSync(jdir, { recursive: true });
 fs.copyFileSync('AppsPlugin.java', path.join(jdir, 'AppsPlugin.java'));
 fs.copyFileSync('MainActivity.java', path.join(jdir, 'MainActivity.java'));
+// fixed signing key + growing version number, so each new APK installs over the previous one
+const g = 'android/app/build.gradle';
+let gr = fs.readFileSync(g, 'utf8');
+const n = parseInt(process.env.BUILD_NUM || '1', 10) || 1;
+gr = gr.replace('versionCode 1', 'versionCode ' + n).replace('versionName "1.0"', 'versionName "1.' + n + '"');
+gr = gr.replace('    buildTypes {', `    signingConfigs {
+        debug {
+            storeFile file('../../debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {`);
+if (!gr.includes("debug.keystore") || !gr.includes('versionCode ' + n)) throw new Error('gradle patch failed');
+fs.writeFileSync(g, gr);
 console.log('Android project patched');
