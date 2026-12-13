@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.painelsaveiro",
+  "appName": "Painel Saveiro",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

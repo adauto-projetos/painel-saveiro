@@ -1,0 +1,57 @@
+name: Gerar APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Arquivos do app
+        run: |
+          mkdir -p www
+          cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png www/
+          npm run bundle
+      - name: Projeto Android
+        run: |
+          npx cap add android
+          node patch-android.js
+          npx cap sync android
+      - name: Chave fixa (para atualizar sem desinstalar)
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add debug.keystore
+            git commit -m "Chave do APK [skip ci]"
+            git push
+          fi
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk painel-saveiro.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: painel-saveiro-apk
+          path: painel-saveiro.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Painel Saveiro (build ${{ github.run_number }})
+          body: Baixe o arquivo painel-saveiro.apk abaixo e instale no celular ou na multimídia.
+          files: painel-saveiro.apk
+          make_latest: true
