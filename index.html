@@ -67,7 +67,7 @@ h3{font:600 17px/1.2 Barlow,sans-serif;margin:18px 0 8px;color:var(--mut)}
 </nav>
 <main>
 <header class="top">
-  <div class="brand">Painel Saveiro <span style="font:500 14px Barlow,sans-serif;color:var(--mut)">v12</span> <small class="pill" id="pill" data-s="off"><span class="dot"></span><span id="stxt">Desconectado</span></small></div>
+  <div class="brand">Painel Saveiro <span style="font:500 14px Barlow,sans-serif;color:var(--mut)">v13</span> <small class="pill" id="pill" data-s="off"><span class="dot"></span><span id="stxt">Desconectado</span></small></div>
   <button class="btn sm" id="b-demo">Demonstração</button>
   <button class="btn sm" id="b-hud">HUD</button>
   <button class="btn sm" id="b-fs" aria-label="Tela cheia">⛶</button>
@@ -256,6 +256,10 @@ td{padding:8px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;wh
 .fuel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 </style>
 <section class="tab" id="t-ajustes">
+  <div class="card" id="up-card" hidden style="margin:0 0 18px">
+    <div class="row"><b style="margin-right:auto">Atualização do app · <span id="up-ver"></span></b><button class="btn" id="up-chk">Procurar atualização</button><button class="btn pri" id="up-go" hidden>Baixar e instalar</button></div>
+    <p class="note" id="up-st" style="margin:6px 0 0"></p>
+  </div>
   <h2>Celular + multimídia</h2>
   <div class="card" style="margin:0 0 18px">
     <p class="note" style="margin:0 0 10px">Para quando a multimídia não acha o OBD: o celular conecta no OBD e manda os dados pela internet, e a multimídia só mostra o painel. Os dois aparelhos precisam de internet (a multimídia pode usar o roteador do celular). No celular, o app precisa ficar aberto na tela.</p>
@@ -1376,6 +1380,30 @@ function renderRelay(){
 $('#rl-mode').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.relay=b.dataset.r;saveCfg();relayStart()});
 $('#rl-code').addEventListener('change',()=>{const v=$('#rl-code').value.replace(/\D/g,'').slice(0,6);S.code=v;saveCfg();if(S.relay!=='off')relayStart()});
 setInterval(()=>{if(mode==='remote'&&relayOk&&now()-lastRx>12000)relayMsg('Conectado, mas sem dados do celular. O app está aberto e conectado ao OBD no celular?')},2000);
+
+/* ---------- app updates (Android app only): checks the latest GitHub release ---------- */
+const BUILD=parseInt('__BUILD__',10);
+const REL_API='https://api.github.com/repos/adauto-projetos/painel-saveiro/releases/latest';
+const APK_URL='https://github.com/adauto-projetos/painel-saveiro/releases/latest/download/painel-saveiro.apk';
+async function checkUpdate(manual){
+  if(!NATIVE||!isFinite(BUILD))return;
+  if(manual)$('#up-st').textContent='Procurando…';
+  try{
+    const r=await fetch(REL_API,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const j=await r.json(),n=parseInt(String(j.tag_name||'').replace(/\D/g,''),10);
+    store.set('upChk',Date.now());
+    if(n>BUILD){
+      $('#up-st').textContent='Nova versão disponível (build '+n+').';$('#up-go').hidden=false;
+      if(!manual)toast('Tem atualização do Painel Saveiro. Veja em Ajustes.');
+    }else if(manual){$('#up-st').textContent='Você já está na versão mais nova.';$('#up-go').hidden=true}
+  }catch(e){if(manual)$('#up-st').textContent='Não consegui verificar agora. Confira a internet.'}
+}
+if(NATIVE&&isFinite(BUILD)){
+  $('#up-card').hidden=false;$('#up-ver').textContent='build '+BUILD;
+  $('#up-chk').addEventListener('click',()=>checkUpdate(true));
+  $('#up-go').addEventListener('click',()=>{toast('Baixando… Quando terminar, toque no arquivo e confirme a instalação.');location.href=APK_URL});
+  if(Date.now()-store.get('upChk',0)>6*3600*1000)setTimeout(()=>checkUpdate(false),4000);
+}
 
 /* ---------- dialogs & misc ---------- */
 let tT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),4200)}
