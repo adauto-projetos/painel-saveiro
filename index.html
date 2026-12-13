@@ -67,7 +67,7 @@ h3{font:600 17px/1.2 Barlow,sans-serif;margin:18px 0 8px;color:var(--mut)}
 </nav>
 <main>
 <header class="top">
-  <div class="brand">Painel Saveiro <span style="font:500 14px Barlow,sans-serif;color:var(--mut)">v13</span> <small class="pill" id="pill" data-s="off"><span class="dot"></span><span id="stxt">Desconectado</span></small></div>
+  <div class="brand">Painel Saveiro <span style="font:500 14px Barlow,sans-serif;color:var(--mut)">v14</span> <small class="pill" id="pill" data-s="off"><span class="dot"></span><span id="stxt">Desconectado</span></small></div>
   <button class="btn sm" id="b-demo">Demonstração</button>
   <button class="btn sm" id="b-hud">HUD</button>
   <button class="btn sm" id="b-fs" aria-label="Tela cheia">⛶</button>
@@ -104,6 +104,10 @@ h3{font:600 17px/1.2 Barlow,sans-serif;margin:18px 0 8px;color:var(--mut)}
 .tb{height:4px;border-radius:2px;background:var(--p2);margin-top:6px;overflow:hidden}.tb i{display:block;height:100%;width:0;background:var(--cool);transition:width .3s}
 .tile.w .tb i{background:var(--bad)}
 .mm{display:block;font-size:11.5px;color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+.app{display:flex;align-items:center;gap:8px;min-height:50px;padding:4px 14px 4px 6px;border-radius:12px;background:var(--p1);border:1px solid var(--line);font-weight:600;font-size:14px;flex:none;white-space:nowrap}
+.app img{width:38px;height:38px;border-radius:9px}
+.app.add b{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;background:var(--p2);font-size:22px;color:var(--acc)}
 .dtabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .dtabs .chip{min-height:40px}
 .ed h3{margin-top:14px}
@@ -118,6 +122,7 @@ select.in{width:100%;max-width:240px}
 @media (max-width:700px){.cluster{grid-template-columns:repeat(2,minmax(0,1fr))}.mid{grid-column:1/-1;order:3}}
 </style>
 <section class="tab on" id="t-painel">
+  <div class="dock" id="dock" hidden></div>
   <div class="dtabs" id="dtabs"></div>
   <div class="cluster">
     <div class="gauge" id="g-l"></div>
@@ -314,6 +319,7 @@ td{padding:8px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;wh
 #hud-row small{font-size:3vh;color:#899;margin-left:6px}
 #modal{position:fixed;inset:0;background:#000a;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
 #modal.on{display:flex}
+.sheet{position:fixed;inset:0;background:#000a;z-index:29;display:none;align-items:center;justify-content:center;padding:16px}.sheet.on{display:flex}.sheet>div{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:560px;width:100%}
 #modal>div{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:420px;width:100%}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:40;max-width:92vw;display:none}
 #toast.on{display:block}
@@ -321,6 +327,7 @@ td{padding:8px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;wh
 </style>
 <div id="hud" title="Toque para sair"><div class="hin"><div id="hud-spd" class="num">0</div><div id="hud-u">km/h</div><div id="hud-bar"><i></i></div><div id="hud-row"><span id="hud-c">--<small>km/L</small></span><span id="hud-t">--<small>°C</small></span></div></div></div>
 <div id="modal" role="dialog" aria-modal="true"><div><p id="mo-t" style="margin:0 0 16px;font-size:17px"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mo-n">Cancelar</button><button class="btn pri" id="mo-y">Confirmar</button></div></div></div>
+<div id="ap" class="sheet" role="dialog" aria-modal="true" aria-label="Atalhos"><div><div class="row"><b style="margin-right:auto;font-size:18px">Atalhos do painel</b><button class="btn pri" id="ap-done">Pronto</button></div><input class="in" id="ap-q" placeholder="Procurar app (rádio, música, mapas…)" style="width:100%;margin:10px 0"><div id="ap-list" style="overflow:auto;max-height:60vh"></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -1404,6 +1411,44 @@ if(NATIVE&&isFinite(BUILD)){
   $('#up-go').addEventListener('click',()=>{toast('Baixando… Quando terminar, toque no arquivo e confirme a instalação.');location.href=APK_URL});
   if(Date.now()-store.get('upChk',0)>6*3600*1000)setTimeout(()=>checkUpdate(false),4000);
 }
+
+/* ---------- app shortcuts (Android app only): open radio, music, maps... from the dashboard ---------- */
+let shortcuts=(store.get('apps',[])||[]).filter(a=>a&&a.pkg),allApps=[];
+const okIcon=s=>typeof s==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+const hasApps=()=>NATIVE&&window.NativeObd&&window.NativeObd.Apps;
+function renderDock(){
+  if(!hasApps()){$('#dock').hidden=true;return}
+  $('#dock').hidden=false;
+  $('#dock').innerHTML=shortcuts.map((a,i)=>`<button class="app" data-open="${i}">${okIcon(a.icon)?`<img src="${okIcon(a.icon)}" alt="">`:''}<span>${esc(a.label)}</span></button>`).join('')+`<button class="app add" id="dock-add"><b>＋</b><span>${shortcuts.length?'Atalhos':'Adicionar atalhos'}</span></button>`;
+}
+$('#dock').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='dock-add'){openPicker();return}
+  const a=shortcuts[+b.dataset.open];if(!a)return;
+  window.NativeObd.Apps.open({pkg:a.pkg}).catch(()=>toast('Não consegui abrir '+a.label+'.'));
+});
+async function openPicker(){
+  $('#ap').classList.add('on');$('#ap-q').value='';
+  if(allApps.length){renderPicker();return}
+  $('#ap-list').innerHTML='<p class="note">Carregando os apps da multimídia…</p>';
+  try{const r=await window.NativeObd.Apps.list();allApps=(r.apps||[]).sort((x,y)=>String(x.label).localeCompare(String(y.label),'pt-BR'));renderPicker()}
+  catch(e){$('#ap-list').innerHTML='<p class="note">Não consegui listar os apps.</p>'}
+}
+function renderPicker(){
+  const q=$('#ap-q').value.trim().toLowerCase(),on=new Set(shortcuts.map(a=>a.pkg));
+  const list=allApps.filter(a=>!q||String(a.label).toLowerCase().includes(q));
+  $('#ap-list').innerHTML=list.length?list.map(a=>`<div class="er"><span class="el" style="display:flex;align-items:center;gap:10px">${okIcon(a.icon)?`<img src="${okIcon(a.icon)}" alt="" style="width:36px;height:36px;border-radius:8px">`:''}${esc(a.label)}</span><button class="btn sm${on.has(a.pkg)?'':' pri'}" data-pkg="${esc(a.pkg)}">${on.has(a.pkg)?'Tirar':'Adicionar'}</button></div>`).join(''):'<p class="note">Nenhum app encontrado.</p>';
+}
+$('#ap-q').addEventListener('input',renderPicker);
+$('#ap-list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pkg]');if(!b)return;const pkg=b.dataset.pkg;
+  const i=shortcuts.findIndex(a=>a.pkg===pkg);
+  if(i>=0)shortcuts.splice(i,1);
+  else{if(shortcuts.length>=10){toast('Máximo de 10 atalhos.');return}const a=allApps.find(x=>x.pkg===pkg);if(a)shortcuts.push({pkg:a.pkg,label:String(a.label).slice(0,24),icon:okIcon(a.icon)})}
+  store.set('apps',shortcuts);renderPicker();renderDock();
+});
+$('#ap-done').addEventListener('click',()=>$('#ap').classList.remove('on'));
+renderDock();
 
 /* ---------- dialogs & misc ---------- */
 let tT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),4200)}
