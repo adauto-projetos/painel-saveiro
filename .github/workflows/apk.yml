@@ -25,6 +25,8 @@ jobs:
           sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
           npm run bundle
       - name: Projeto Android
+        env:
+          BUILD_NUM: ${{ github.run_number }}
         run: |
           npx cap add android
           node patch-android.js
